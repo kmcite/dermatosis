@@ -22,5 +22,5 @@ extension DurationExtensions on Duration {
     }
   }
 
-  String get inYears => '${(this.inDays / 365).ceil()}';
+  String get inYears => '${(inDays / 365).ceil()}';
 }

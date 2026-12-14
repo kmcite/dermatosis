@@ -1,83 +1,109 @@
-1. Home Screen
-   Header: Clinic name/logo with a welcome message.
+# Dermatosis — App Features Outline
 
-Quick Actions:
+Dermatology clinic companion app. Local-first: all data lives in the on-device
+shared SQLite database (`shared_database`), with doctor/patient accounts.
 
-Add New Patient
-Search Patients
+Status legend: ✅ implemented · 🚧 in progress · 💡 proposed
 
-View Patient List
+---
 
-Settings
+## 1. Authentication & Accounts
 
-Statistics (Optional):
+- ✅ Local accounts (doctor / patient roles) stored in the `accounts`
+  collection — salted SHA-256 password hashes, no plaintext.
+- ✅ Login / register / session persistence across restarts (`session`
+  collection).
+- ✅ Role-aware UI (role badge on home, segmented role switch).
+- 💡 Role-based permissions: patient accounts get a read-only portal;
+  doctors get full editing.
+- 💡 Staff management screen: add/remove clinic accounts (admin role).
+- 💡 Password change inside Settings (verify old hash, re-salt).
 
-Total Patients
+## 2. Home Dashboard
 
-Recent Modifications
+- ✅ Greeting header with user name, clinic name, role chip.
+- ✅ Stat cards: patients today, total patients, recent updates.
+- ✅ Quick actions grid: add patient, search, all patients, settings.
+- ✅ Recent updates card (top 5 by `modifiedOn`).
+- 💡 Today's appointment queue / OPD list.
+- 💡 Follow-up reminders (patients due for review).
 
+## 3. Patient Management
 
-2. Patient Management Screens
-   a. Patient List Screen
-   Search Bar: To quickly find patients by name or ID.
-   Filters: Filter by age, diagnosis, or visit date.
-   Patient Cards/Rows:
-   Thumbnail (Profile Picture or Placeholder).
-   Name, Age, Last Visit Date.
-   Action Icons (Edit, Delete, View Details).
-   b. Patient Details Screen
-   Header:
-   Patient’s Name
-   Profile Picture
-   Basic Details (Age, Gender, Contact Info).
-   Tabs/Sections:
-   General Information: Address, Medical History, Notes.
-   Images: Scrollable grid or list of clinical photos with captions.
-   Appointments/Visits: Record of past visits and upcoming appointments.
-   Actions:
-   Edit Patient Info
-   Add Clinical Notes
-   Add/View Images
-   c. Add/Edit Patient Screen
-   Form Layout:
-   Basic Info: Name, Age, Gender, Contact Info.
-   Medical Details: Diagnosis, Symptoms, Notes.
-   Image Upload:
-   Add photos from Camera/Gallery.
-   Preview uploaded images.
-   Save Button (with validation).
-3. Image Management Screens
-   a. Image Gallery
-   Patient-wise Image List: Show images grouped by patients.
-   Thumbnail View: Grid of images with patient names and timestamps.
-   Filter Options: Filter by upload date or diagnosis type.
-   b. Image Viewer
-   Full-Screen View: Display image with zoom functionality.
-   Image Details: Timestamp, Caption, Linked Patient.
-   Actions: Delete or Replace Image.
-4. Settings Screen
-   User Preferences:
-   Theme (Light/Dark Mode).
-   Notification Settings.
-   User Management:
-   Add/Remove Clinic Staff Accounts.
-   Role-Based Permissions (View Only, Admin).
-   Backup and Restore:
-   Manual Backup Trigger.
-   Restore from a File/Cloud.
-   About:
-   Clinic Info.
-   App Version.
-5. Other Features
-   a. Appointment Scheduler
-   Add/View/Edit patient appointments.
-   Calendar or List view.
-   b. Reports and Analytics
-   Generate patient visit reports or image upload summaries.
-   c. Login/Authentication
-   Secure login for clinic staff.
-   This UI outline ensures streamlined management for
-   dermatology patients while focusing on ease of use for
-   both clinical staff and admin users.
-   Let me know if you’d like design suggestions
-   for specific screens or a wireframe!
+### Patient list
+- ✅ Card list with initials avatar, name, complaints, chevron.
+- ✅ Dedicated search page (name contains, clear button, empty states).
+- 💡 Filters: gender, age range, visit date, diagnosis.
+- 💡 Sort options: name, newest, recently modified.
+- 💡 Swipe actions: quick edit / delete with confirm.
+
+### Patient details
+- ✅ Sections: Details (name, complaints, management), Lesions, Diagnosis,
+  Details (address, gender, date of birth).
+- ✅ Embedded lesions list with add/edit dialog.
+- ✅ Edit-mode toggle; every change persists immediately.
+- 💡 Profile photo.
+- 💡 Contact info section (phone/country code fields exist in the model).
+- 💡 Medical history / notes timeline (append-only visit notes).
+- 💡 Body-map lesion tagging (tap region on a body diagram).
+- 💡 Vital signs (weight, BP, temperature) per visit.
+
+### Add patient
+- ✅ Dialog with name + complaints → creates record with UUID.
+- 💡 Expand form: age/DOB, gender, contact, initial diagnosis.
+- 💡 Duplicate detection warning on similar names.
+
+## 4. Images
+
+- ✅ `imageries` collection + `Imagery.image` byte loader exist.
+- 🚧 File picker import (`pickAndSave`) exists but is not surfaced in UI.
+- 💡 Camera capture (`camera` package) from patient page.
+- 💡 Link images to patients via `patient.images` (embedded list ready).
+- 💡 Thumbnail grid + full-screen viewer with pinch zoom.
+- 💡 Image captions, timestamp, delete/replace.
+- 💡 Filter gallery by patient / date / diagnosis.
+
+## 5. Appointments & Scheduling
+
+- 💡 Appointment entity: patient, date/time, reason, status
+  (scheduled / completed / cancelled).
+- 💡 "Today" queue on home; calendar or agenda view.
+- 💡 Reminder badge for upcoming visits.
+
+## 6. Reports & Export
+
+- 💡 Per-patient visit summary (printable / PDF).
+- 💡 Clinic-wide report: visits per day/week, common diagnoses.
+- 💡 Full backup: export all collections (`patients`, `doctors`,
+  `imageries`, `accounts`) to a JSON file; restore via file import.
+  Enables device migration and clinic-wide sharing.
+
+## 7. Settings
+
+- ✅ Clinic/hospital name.
+- ✅ Theme: Light / Dark / System (Material 3).
+- ✅ Account card with sign out.
+- ✅ App version footer.
+- 💡 Notification settings (follow-up reminders).
+- 💡 Data management: backup now, restore, clear all patient data.
+
+## 8. Platform & Architecture
+
+- ✅ shared_database (SQLite via host app) — collections:
+  `patients`, `doctors`, `imageries`, `accounts`, `session`.
+- ✅ Provider for state, go_router for navigation, Material 3 UI.
+- ✅ Works on Android + Windows (shared_database supports both).
+- 💡 Optional sync layer later (PocketBase or similar) if multi-device
+  access is needed — the repository layer isolates storage already.
+- 💡 Web/desktop polish: responsive layout already via constrained
+  content widths.
+
+---
+
+## Suggested next steps (priority order)
+
+1. **Appointments/queue** — biggest daily-use win for a clinic.
+2. **Backup/restore export** — protects data, enables device moves.
+3. **Image capture + patient gallery** — completes the imagery feature.
+4. **Clinical notes timeline** — turns the app into a real record system.
+5. **Body map for lesions** — differentiating dermatology feature.
